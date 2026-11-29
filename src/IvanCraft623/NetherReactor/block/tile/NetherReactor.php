@@ -106,7 +106,7 @@ class NetherReactor extends Tile{
 	protected function writeSaveData(CompoundTag $nbt) : void{
 		$nbt->setByte(self::TAG_INITIALIZED, $this->initialized ? 1 : 0);
 		$nbt->setByte(self::TAG_FINISHED, $this->finished ? 1 : 0);
-		$nbt->getShort(self::TAG_PROGRESS, Binary::signShort($this->progress));
+		$nbt->setShort(self::TAG_PROGRESS, Binary::signShort($this->progress));
 	}
 
 	public function initialize() : void{
