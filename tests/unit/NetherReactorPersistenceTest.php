@@ -28,9 +28,6 @@ final class NetherReactorPersistenceTest extends TestCase{
 
 	private static function newDetachedTile() : NetherReactor{
 		$tile = (new ReflectionClass(NetherReactor::class))->newInstanceWithoutConstructor();
-		if(!$tile instanceof NetherReactor){
-			throw new \LogicException("Reflection returned an unexpected tile class");
-		}
 		$tile->closed = true;
 
 		return $tile;

@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\block\tile;
 
-use IvanCraft623\NetherReactor\block\ExtraVanillaBlocks;
 use IvanCraft623\NetherReactor\block\NetherReactorType;
+use IvanCraft623\NetherReactor\NetherReactor as Plugin;
 use IvanCraft623\NetherReactor\structure\NetherReactorStructure;
 
 use pocketmine\block\tile\Tile;
@@ -119,7 +119,7 @@ class NetherReactor extends Tile{
 	public function finish() : void{
 		$this->finished = true;
 
-		$this->position->getWorld()->setBlock($this->position, ExtraVanillaBlocks::NETHER_REACTOR_CORE()->setType(NetherReactorType::USED()));
+		$this->position->getWorld()->setBlock($this->position, Plugin::getInstance()->getNetherReactorBlock(NetherReactorType::USED()));
 		NetherReactorStructure::getInstance()->corruptSpire($this->position);
 	}
 

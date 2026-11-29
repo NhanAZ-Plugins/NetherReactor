@@ -22,15 +22,22 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\entity;
 
-use customiesdevs\customies\entity\CustomiesEntityFactory;
+use AxolotlBucketLabs\Customies\registry\EntityRegistry;
+use pocketmine\entity\Entity;
+use pocketmine\entity\EntityDataHelper;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\world\World;
 
 final class ExtraEntityRegisterHelper{
 
-	public static function init() : void{
-		self::registerEntities();
-	}
-
-	private static function registerEntities() : void{
-		CustomiesEntityFactory::getInstance()->registerEntity(Pigman::class, "netherreactor:zombie_pigman");
+	public static function init(EntityRegistry $entities) : void{
+		$identifier = "netherreactor:zombie_pigman";
+		$entities->register(
+			$identifier,
+			"",
+			Pigman::class,
+			static fn(World $world, CompoundTag $nbt) : Entity => new Pigman(EntityDataHelper::parseLocation($nbt, $world), $nbt),
+			[$identifier]
+		);
 	}
 }

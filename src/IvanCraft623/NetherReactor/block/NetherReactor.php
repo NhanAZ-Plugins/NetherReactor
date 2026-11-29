@@ -22,68 +22,64 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\block;
 
-use customiesdevs\customies\block\permutations\BlockProperty;
-use customiesdevs\customies\block\permutations\Permutable;
-use customiesdevs\customies\block\permutations\Permutation;
-use IvanCraft623\NetherReactor\block\tile\NetherReactor as NRTile;
-
+use IvanCraft623\NetherReactor\block\tile\NetherReactor as ReactorTile;
 use IvanCraft623\NetherReactor\lang\KnownTranslationFactory;
 use IvanCraft623\NetherReactor\NetherReactor as Plugin;
 use IvanCraft623\NetherReactor\structure\NetherReactorStructure;
-
+use Generator;
+use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\BlockTypeInfo;
 use pocketmine\block\NetherReactor as PMNetherReactor;
+use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
-use pocketmine\data\bedrock\block\convert\BlockStateWriter;
 use pocketmine\data\runtime\InvalidSerializedRuntimeDataException;
 use pocketmine\data\runtime\RuntimeDataDescriber;
 use pocketmine\data\runtime\RuntimeDataReader;
-use pocketmine\data\runtime\RuntimeDataSizeCalculator;
 use pocketmine\data\runtime\RuntimeDataWriter;
 use pocketmine\item\Item;
+use pocketmine\item\ToolTier;
 use pocketmine\math\Vector3;
-use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\StringTag;
 use pocketmine\player\Player;
 use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\TextFormat;
-use function array_map;
-use function get_class;
 
-class NetherReactor extends PMNetherReactor implements Permutable {
+final class NetherReactor extends PMNetherReactor{
+	public const IDENTIFIER = "ivancraft623:nether_reactor_core";
+	public const STATE_PROPERTY = "ivancraft623:netherreactor_state";
 
-	private const NETHERREACTOR_STATE_NAME = "ivancraft623:netherreactor_state";
-
-	protected NetherReactorType $type;
-
-	public function __construct(BlockIdentifier $idInfo, string $name, BlockTypeInfo $typeInfo){
-		$this->type = NetherReactorType::INACTIVE();
-
-		parent::__construct($idInfo, $name, $typeInfo);
+	public function __construct(BlockIdentifier $idInfo, private NetherReactorType $type){
+		parent::__construct($idInfo, "Nether Reactor Core", new BlockTypeInfo(BlockBreakInfo::pickaxe(3.0, ToolTier::WOOD())));
 	}
 
 	public function describeBlockItemState(RuntimeDataDescriber $describer) : void{
-		if ($describer instanceof RuntimeDataReader) {
+		if($describer instanceof RuntimeDataReader){
 			$this->type = match($describer->readInt(2)){
 				0 => NetherReactorType::INACTIVE(),
 				1 => NetherReactorType::ACTIVE(),
 				2 => NetherReactorType::USED(),
 				default => throw new InvalidSerializedRuntimeDataException("Invalid serialized value for NetherReactorType")
 			};
-		} elseif ($describer instanceof RuntimeDataWriter) {
+		}elseif($describer instanceof RuntimeDataWriter){
 			$describer->writeInt(2, match($this->type){
 				NetherReactorType::INACTIVE() => 0,
 				NetherReactorType::ACTIVE() => 1,
 				NetherReactorType::USED() => 2,
 				default => throw new AssumptionFailedError("All NetherReactorType cases should be covered")
 			});
-		} else {
+		}else{
 			$unused = 0;
 			$describer->int(2, $unused);
+		}
+	}
 
-			if (!$describer instanceof RuntimeDataSizeCalculator) {
-				Plugin::getInstance()->getLogger()->warning("Unhandled runtime data describer: " . get_class($describer));
-			}
+	/** @return Generator<int, self, void, void> */
+	public function generateStatePermutations() : Generator{
+		foreach(NetherReactorType::getAll() as $type){
+			$state = clone $this;
+			$state->type = $type;
+			yield $state;
 		}
 	}
 
@@ -98,97 +94,60 @@ class NetherReactor extends PMNetherReactor implements Permutable {
 		return $this;
 	}
 
+	public function toBlockStateData() : BlockStateData{
+		return BlockStateData::current(self::IDENTIFIER, [self::STATE_PROPERTY => new StringTag($this->type->name())]);
+	}
+
+	public static function fromBlockStateData(int $typeId, BlockStateReader $state) : self{
+		$type = match($state->readString(self::STATE_PROPERTY)){
+			"inactive" => NetherReactorType::INACTIVE(),
+			"active" => NetherReactorType::ACTIVE(),
+			"used" => NetherReactorType::USED(),
+			default => throw new InvalidSerializedRuntimeDataException("Unknown nether reactor state")
+		};
+
+		return new self(new BlockIdentifier($typeId, ReactorTile::class), $type);
+	}
+
 	public function getDropsForCompatibleTool(Item $item) : array{
 		return [$this->asItem()];
 	}
 
-	public function getBlockProperties() : array{
-		return [
-			new BlockProperty(self::NETHERREACTOR_STATE_NAME, array_map(function(NetherReactorType $type) : string {
-				return $type->name();
-			}, NetherReactorType::getAll())),
-		];
-	}
-
-	public function getPermutations() : array{
-		$permutations = [];
-		foreach (NetherReactorType::getAll() as $state) {
-			$permutations[] = (
-				new Permutation("query.block_property('" . self::NETHERREACTOR_STATE_NAME . "') == '" . $state->name() . "'")
-			)
-				->withComponent("minecraft:material_instances", CompoundTag::create()
-					->setTag("mappings", CompoundTag::create())
-					->setTag("materials", CompoundTag::create()
-						->setTag("*", CompoundTag::create()
-							->setByte("ambient_occlusion", 1)
-							->setByte("face_dimming", 1)
-							->setString("render_method", "opaque")
-							->setString("texture", "nether_reactor_" . $state->name())
-						)
-					)
-				)
-				->withComponent("minecraft:unit_cube", CompoundTag::create());
-		}
-
-		return $permutations;
-	}
-
-	public function getCurrentBlockProperties() : array {
-		return [$this->type->name()];
-	}
-
-	public function serializeState(BlockStateWriter $blockStateOut) : void {
-		$blockStateOut->writeString(self::NETHERREACTOR_STATE_NAME, $this->type->name());
-	}
-
-	public function deserializeState(BlockStateReader $blockStateIn) : void {
-		$this->type = match($blockStateIn->readString(self::NETHERREACTOR_STATE_NAME)){
-			"active" => NetherReactorType::ACTIVE(),
-			"used" => NetherReactorType::USED(),
-			default => NetherReactorType::INACTIVE()
-		};
-	}
-
 	public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null, array &$returnedItems = []) : bool{
-		if (!$this->type->equals(NetherReactorType::INACTIVE())) {
-			//TODO: allow toggling this check off, in vanilla an inifinite nether reactor was able to be made
-			//because they didn't check the reactor core state for reactor activation. :P
+		if(!$this->type->equals(NetherReactorType::INACTIVE())){
 			return false;
 		}
-		if ($player === null || !$player->hasFiniteResources()) {
+		if($player === null || !$player->hasFiniteResources()){
 			return false;
 		}
 
-		if (!$player->hasPermission("netherreactor.core.activation")) {
+		if(!$player->hasPermission("netherreactor.core.activation")){
 			$player->sendMessage(KnownTranslationFactory::netherreactor_no_permission()->prefix(TextFormat::RED));
 			return false;
 		}
 
 		$structure = NetherReactorStructure::getInstance();
-		if (!$structure->isValidPattern($this->position)) {
+		if(!$structure->isValidPattern($this->position)){
 			$player->sendMessage(KnownTranslationFactory::netherreactor_wrong_pattern()->prefix(TextFormat::GRAY));
 			return false;
 		}
 
 		$world = $this->position->getWorld();
-		if ($this->position->y + $structure->getMaxBoundY() >= $world->getMaxY()) {
+		if($this->position->y + $structure->getMaxBoundY() >= $world->getMaxY()){
 			$player->sendMessage(KnownTranslationFactory::netherreactor_build_too_high()->prefix(TextFormat::GRAY));
 			return false;
 		}
-		if ($this->position->y + $structure->getMinBoundY() < $world->getMinY()) {
+		if($this->position->y + $structure->getMinBoundY() < $world->getMinY()){
 			$player->sendMessage(KnownTranslationFactory::netherreactor_build_too_low()->prefix(TextFormat::GRAY));
 			return false;
 		}
 
-		//TODO: player position check
-
-		//Only if the nether reactor is inactive all the process is done.
-		if (($tile = $world->getTile($this->position)) instanceof NRTile) {
+		if(($tile = $world->getTile($this->position)) instanceof ReactorTile){
 			$tile->initialize();
 		}
 
-		NetherReactorStructure::getInstance()->build($this->position);
-		$world->setBlock($this->position, $this->setType(NetherReactorType::ACTIVE()));
+		$structure->build($this->position);
+		$world->setBlock($this->position, clone $this->setType(NetherReactorType::ACTIVE()));
 		$player->sendMessage(KnownTranslationFactory::netherreactor_active()->prefix(TextFormat::YELLOW));
 
 		return true;
@@ -196,8 +155,8 @@ class NetherReactor extends PMNetherReactor implements Permutable {
 
 	public function onScheduledUpdate() : void{
 		$world = $this->position->getWorld();
-		$netherreactor = $world->getTile($this->position);
-		if($netherreactor instanceof NRTile && $netherreactor->onUpdate()){
+		$tile = $world->getTile($this->position);
+		if($tile instanceof ReactorTile && $tile->onUpdate()){
 			$world->scheduleDelayedBlockUpdate($this->position, 1);
 		}
 	}

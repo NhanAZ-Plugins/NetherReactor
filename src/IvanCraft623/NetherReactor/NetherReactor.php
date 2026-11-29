@@ -22,15 +22,19 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor;
 
+use AxolotlBucketLabs\Customies\Customies as CustomiesPlugin;
+use IvanCraft623\NetherReactor\block\NetherReactor as ReactorBlock;
+use IvanCraft623\NetherReactor\block\NetherReactorContent;
+use IvanCraft623\NetherReactor\block\NetherReactorType;
 use IvanCraft623\MobPlugin\MobPlugin;
 
-use IvanCraft623\NetherReactor\block\ExtraBlockRegisterHelper;
 use IvanCraft623\NetherReactor\entity\ExtraEntityRegisterHelper;
 use IvanCraft623\NetherReactor\structure\NetherReactorStructure;
 
 use libCustomPack\libCustomPack;
 
 use pocketmine\plugin\PluginBase;
+use pocketmine\plugin\PluginException;
 use pocketmine\resourcepacks\ResourcePack;
 use pocketmine\utils\SingletonTrait;
 
@@ -41,6 +45,8 @@ use function unlink;
 
 class NetherReactor extends PluginBase {
 	use SingletonTrait;
+
+	private CustomiesPlugin $customies;
 
 	private static ResourcePack $pack;
 
@@ -64,12 +70,25 @@ class NetherReactor extends PluginBase {
 	}
 
 	public function onEnable() : void {
-		ExtraBlockRegisterHelper::init();
+		$customies = $this->getServer()->getPluginManager()->getPlugin("Customies");
+		if(!$customies instanceof CustomiesPlugin){
+			throw new PluginException("Customies is required to register the nether reactor content");
+		}
+		$this->customies = $customies;
+		NetherReactorContent::register($customies->getBlocks(), $this->getServer()->getCraftingManager());
 		NetherReactorStructure::getInstance();
 
 		if (self::$mobPluginDetected) {
-			ExtraEntityRegisterHelper::init();
+			ExtraEntityRegisterHelper::init($customies->getEntities());
 		}
+	}
+
+	public function getNetherReactorBlock(NetherReactorType $type) : ReactorBlock{
+		$block = $this->customies->getBlocks()->get(ReactorBlock::IDENTIFIER);
+		if(!$block instanceof ReactorBlock){
+			throw new \LogicException("The registered nether reactor has an unexpected block class");
+		}
+		return $block->setType($type);
 	}
 
 	public function onDisable() : void{

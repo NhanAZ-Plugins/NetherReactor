@@ -34,6 +34,8 @@ use pocketmine\utils\SingletonTrait;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 use function array_rand;
+use function array_is_list;
+use function array_key_exists;
 use function count;
 use function file_get_contents;
 use function intdiv;
@@ -86,34 +88,36 @@ final class NetherReactorStructure{
 		$plugin->saveResource($patternFileName);
 		$plugin->saveResource("structure" . DIRECTORY_SEPARATOR . "structure_config.yml");
 
-		if (($spireContent = file_get_contents($plugin->getDataFolder() . $spireFileName)) === false ||
-			!is_array($spirePositions = json_decode($spireContent, true, JSON_THROW_ON_ERROR))) {
+		if (($spireContent = file_get_contents($plugin->getDataFolder() . $spireFileName)) === false) {
 			throw new AssumptionFailedError("Invalid pattern file");
 		}
-		foreach ($spirePositions as $pos) {
+		foreach ($this->decodeList($spireContent, "spire positions") as $pos) {
 			$this->spireBlocks[] = $this->getVector3($pos);
 		}
 
-		if (($patternContent = file_get_contents($plugin->getDataFolder() . $patternFileName)) === false ||
-			!is_array($patternLayers = json_decode($patternContent, true, JSON_THROW_ON_ERROR))) {
+		if (($patternContent = file_get_contents($plugin->getDataFolder() . $patternFileName)) === false) {
 			throw new AssumptionFailedError("Invalid pattern file");
 		}
-		foreach ($patternLayers as $layer) {
+		foreach ($this->decodeList($patternContent, "pattern layers") as $layerData) {
+			$layer = $this->getStringKeyedArray($layerData, "pattern layer");
 			$layerBlocks = [];
-			foreach ($layer["blocks"] as $posData) {
+			foreach ($this->getList($this->getRequired($layer, "blocks"), "pattern blocks") as $posData) {
 				$pos = $this->getVector3($posData);
 				$layerBlocks[World::blockHash((int) $pos->x, (int) $pos->y, (int) $pos->z)] = $pos;
 			}
 
 			$transformations = [];
-
-			$transformData = $layer["transformations"] ?? [];
+			$transformData = array_key_exists("transformations", $layer) ? $this->getList($layer["transformations"], "pattern transformations") : [];
 			foreach ($transformData as $tData) {
-				$transformations[] = new PatternLayerTransformation($this->getMaterial($tData["material"]), (int) $tData["tick"]);
+				$transformation = $this->getStringKeyedArray($tData, "pattern transformation");
+				$transformations[] = new PatternLayerTransformation(
+					$this->getMaterial($this->getRequired($transformation, "material")),
+					$this->getInt($this->getRequired($transformation, "tick"))
+				);
 			}
 
 			$this->patternLayers[] = new PatternLayer(
-				$this->getMaterial($layer["material"]),
+				$this->getMaterial($this->getRequired($layer, "material")),
 				$layerBlocks,
 				$transformations
 			);
@@ -131,14 +135,12 @@ final class NetherReactorStructure{
 		$this->spireMaterial = $this->getMaterial($spireMaterial);
 
 		$platformsData = $config->get("platforms", []);
-		if (!is_array($platformsData)) {
-			throw new AssumptionFailedError("Invalid structure platforms data");
-		}
-		foreach ($platformsData as $pData) {
+		foreach ($this->getList($platformsData, "structure platforms") as $platformData) {
+			$pData = $this->getStringKeyedArray($platformData, "structure platform");
 			$this->platforms[] = new Platform(
-				$this->getVector3($pData["from"]),
-				$this->getVector3($pData["to"]),
-				$this->getMaterial($pData["material"])
+				$this->getVector3($this->getRequired($pData, "from")),
+				$this->getVector3($this->getRequired($pData, "to")),
+				$this->getMaterial($this->getRequired($pData, "material"))
 			);
 		}
 
@@ -154,16 +156,53 @@ final class NetherReactorStructure{
 		$this->maxRoomPosition = new Vector3(max($roomX1, $roomX2), max($roomY1, $roomY2), max($roomZ1, $roomZ2));
 	}
 
-	public function getVector3(array $data) : Vector3{
+	public function getVector3(mixed $value) : Vector3{
+		$data = $this->getStringKeyedArray($value, "position");
 		return new Vector3(
-			(int) ($data["x"] ?? throw new AssumptionFailedError("Expected \"x\" on position entry")),
-			(int) ($data["y"] ?? throw new AssumptionFailedError("Expected \"y\" on position entry")),
-			(int) ($data["z"] ?? throw new AssumptionFailedError("Expected \"z\" on position entry"))
+			$this->getInt($this->getRequired($data, "x")),
+			$this->getInt($this->getRequired($data, "y")),
+			$this->getInt($this->getRequired($data, "z"))
 		);
 	}
 
-	private function getMaterial(string $input) : Block{
+	private function getMaterial(mixed $input) : Block{
+		if (!is_string($input)) {
+			throw new AssumptionFailedError("Structure material must be a string");
+		}
 		return StringToItemParser::getInstance()->parse($input)?->getBlock() ?? throw new AssumptionFailedError("Invalid structure config material input");
+	}
+
+	/** @return list<mixed> */
+	private function decodeList(string $json, string $description) : array{
+		return $this->getList(json_decode($json, true, 512, JSON_THROW_ON_ERROR), $description);
+	}
+
+	/** @return list<mixed> */
+	private function getList(mixed $value, string $description) : array{
+		if (!is_array($value) || !array_is_list($value)) {
+			throw new AssumptionFailedError("Expected a list for $description");
+		}
+		return $value;
+	}
+
+	/** @return array<string, mixed> */
+	private function getStringKeyedArray(mixed $value, string $description) : array{
+		if (!is_array($value)) {
+			throw new AssumptionFailedError("Expected an object for $description");
+		}
+		$result = [];
+		foreach ($value as $key => $entry) {
+			if (!is_string($key)) {
+				throw new AssumptionFailedError("Expected string keys for $description");
+			}
+			$result[$key] = $entry;
+		}
+		return $result;
+	}
+
+	/** @param array<string, mixed> $data */
+	private function getRequired(array $data, string $key) : mixed{
+		return $data[$key] ?? throw new AssumptionFailedError("Missing required structure field \"$key\"");
 	}
 
 	private function getInt(mixed $input) : int{
