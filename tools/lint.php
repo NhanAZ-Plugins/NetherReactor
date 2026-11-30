@@ -10,7 +10,7 @@ foreach($iterator as $file){
 		continue;
 	}
 	$path = $file->getPathname();
-	if(str_contains($path, DIRECTORY_SEPARATOR . "vendor" . DIRECTORY_SEPARATOR) || str_contains($path, DIRECTORY_SEPARATOR . "build" . DIRECTORY_SEPARATOR)){
+	if(str_contains($path, DIRECTORY_SEPARATOR . "vendor" . DIRECTORY_SEPARATOR) || str_contains($path, DIRECTORY_SEPARATOR . "build" . DIRECTORY_SEPARATOR) || str_contains($path, DIRECTORY_SEPARATOR . ".dependencies" . DIRECTORY_SEPARATOR)){
 		continue;
 	}
 	$files[] = $path;

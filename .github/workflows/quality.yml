@@ -135,4 +135,6 @@ jobs:
           NETHERREACTOR_PHAR: ${{ steps.build.outputs.phar }}
         run: composer run test:phar
       - name: Run Golem gameplay and packet scenario on official Axolotl-MP
-        run: php vendor/bin/golem --path=. --tests=tests/golem --phar=.dependencies/Axolotl-MP/PocketMine-MP.phar --timeout=600
+        run: composer run test:golem
+        env:
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.dependencies/Axolotl-MP
