@@ -4,8 +4,69 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "00acaadde88ffbabe30aea36a90fa478",
-    "packages": [
+    "content-hash": "b7c8d41856e6aac75e1bba7b8b425568",
+    "packages": [],
+    "packages-dev": [
+        {
+            "name": "achedon12/golem",
+            "version": "v0.7.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/achedon12/golem.git",
+                "reference": "18c86ea25b1d67fa9ceb6079c46ade2f8f99fc31"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/achedon12/golem/zipball/18c86ea25b1d67fa9ceb6079c46ade2f8f99fc31",
+                "reference": "18c86ea25b1d67fa9ceb6079c46ade2f8f99fc31",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.1",
+                "pocketmine/pocketmine-mp": "^5.44"
+            },
+            "bin": [
+                "bin/golem"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Golem\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Achedon12",
+                    "homepage": "https://github.com/achedon12"
+                }
+            ],
+            "description": "Integration tests for PocketMine-MP plugins: a real server, simulated players, one command.",
+            "homepage": "https://github.com/achedon12/golem",
+            "keywords": [
+                "bedrock",
+                "fake-player",
+                "integration-testing",
+                "minecraft",
+                "pmmp",
+                "pocketmine",
+                "pocketmine-mp",
+                "test-framework",
+                "testing"
+            ],
+            "support": {
+                "docs": "https://github.com/achedon12/golem/tree/main/docs",
+                "issues": "https://github.com/achedon12/golem/issues",
+                "source": "https://github.com/achedon12/golem"
+            },
+            "time": "2026-10-08T13:13:46+00:00"
+        },
         {
             "name": "jasonw4331/libcustompack",
             "version": "1.0.1",
@@ -81,9 +142,7 @@
                 }
             ],
             "time": "2023-05-15T22:18:32+00:00"
-        }
-    ],
-    "packages-dev": [
+        },
         {
             "name": "myclabs/deep-copy",
             "version": "1.14.0",

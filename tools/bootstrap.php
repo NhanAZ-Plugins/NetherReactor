@@ -9,7 +9,7 @@ if($customiesRoot === false || trim($customiesRoot) === ""){
 }
 $serverRoot = getenv("AXOLOTL_POCKETMINE_ROOT");
 if($serverRoot === false || trim($serverRoot) === ""){
-	$serverRoot = dirname($customiesRoot) . DIRECTORY_SEPARATOR . "PocketMine-MP-custom-content-api";
+	throw new RuntimeException("Set AXOLOTL_POCKETMINE_ROOT to an unmodified official Axolotl-MP checkout with Composer dependencies installed");
 }
 
 $serverBootstrap = $customiesRoot . DIRECTORY_SEPARATOR . "tools" . DIRECTORY_SEPARATOR . "axolotl-server-bootstrap.php";
@@ -41,35 +41,6 @@ if($mobPluginRoot !== false && trim($mobPluginRoot) !== ""){
 		$file = $mobPluginSource . DIRECTORY_SEPARATOR . str_replace("\\", DIRECTORY_SEPARATOR, substr($class, strlen($prefix))) . ".php";
 		if(is_file($file)){
 			require_once $file;
-		}
-	}, true, true);
-}
-
-$golemRuntimeRoot = getenv("GOLEM_RUNTIME_ROOT");
-$golemAgentRoot = getenv("GOLEM_AGENT_ROOT");
-if(($golemRuntimeRoot === false || trim($golemRuntimeRoot) === "") !== ($golemAgentRoot === false || trim($golemAgentRoot) === "")){
-	throw new RuntimeException("Set both GOLEM_RUNTIME_ROOT and GOLEM_AGENT_ROOT to analyze the headless scenario");
-}
-if($golemRuntimeRoot !== false && $golemAgentRoot !== false && trim($golemRuntimeRoot) !== "" && trim($golemAgentRoot) !== ""){
-	$golemSource = $golemRuntimeRoot . DIRECTORY_SEPARATOR . "src";
-	$agentSource = $golemAgentRoot . DIRECTORY_SEPARATOR . "src";
-	if(!is_dir($golemSource) || !is_dir($agentSource)){
-		throw new RuntimeException("Golem source roots must each contain a src directory");
-	}
-	spl_autoload_register(static function(string $class) use ($golemSource, $agentSource) : void{
-		$prefixes = [
-			"BedrockDebugProxy\\GolemAgent\\" => $agentSource,
-			"Golem\\" => $golemSource
-		];
-		foreach($prefixes as $prefix => $source){
-			if(!str_starts_with($class, $prefix)){
-				continue;
-			}
-			$file = $source . DIRECTORY_SEPARATOR . str_replace("\\", DIRECTORY_SEPARATOR, substr($class, strlen($prefix))) . ".php";
-			if(is_file($file)){
-				require_once $file;
-			}
-			return;
 		}
 	}, true, true);
 }

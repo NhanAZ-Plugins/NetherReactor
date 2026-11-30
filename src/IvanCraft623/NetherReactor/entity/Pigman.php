@@ -22,31 +22,21 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\entity;
 
-use IvanCraft623\MobPlugin\entity\AgeableMob;
 use IvanCraft623\MobPlugin\entity\ai\goal\FloatGoal;
 use IvanCraft623\MobPlugin\entity\ai\goal\LookAtEntityGoal;
 use IvanCraft623\MobPlugin\entity\ai\goal\MeleeAttackGoal;
 use IvanCraft623\MobPlugin\entity\ai\goal\RandomLookAroundGoal;
 use IvanCraft623\MobPlugin\entity\ai\goal\target\HurtByTargetGoal;
 use IvanCraft623\MobPlugin\entity\ai\goal\WaterAvoidingRandomStrollGoal;
-use IvanCraft623\MobPlugin\entity\MobType;
-use IvanCraft623\MobPlugin\entity\monster\Monster;
+use IvanCraft623\MobPlugin\entity\monster\AbstractZombie;
 
-use pocketmine\entity\Ageable;
 use pocketmine\entity\EntitySizeInfo;
 use pocketmine\item\VanillaItems;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataCollection;
-use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags;
 use pocketmine\player\Player;
 use function count;
 use function mt_rand;
 
-class Pigman extends Monster implements Ageable {
-
-	private const TAG_IS_BABY = "IsBaby"; //TAG_Int
-
-	protected bool $isBaby = false;
+class Pigman extends AbstractZombie {
 
 	private const NETWORK_TYPE_ID = "netherreactor:zombie_pigman";
 
@@ -57,28 +47,7 @@ class Pigman extends Monster implements Ageable {
 	}
 
 	public function getName() : string{
-		return "Zombie Pigman";
-	}
-
-	public function getMobType() : MobType{
-		return MobType::UNDEAD();
-	}
-
-	public function isBaby() : bool{
-		return $this->isBaby;
-	}
-
-	public function setBaby(bool $value = true) : void{
-		if ($value !== $this->isBaby) {
-			$this->setScale($value ? $this->getBabyScale() : 1);
-
-			$this->isBaby = $value;
-			$this->networkPropertiesDirty = true;
-		}
-	}
-
-	public function getBabyScale() : float{
-		return 0.5;
+		return "Nether Reactor Guardian";
 	}
 
 	public function isFireProof() : bool{
@@ -89,9 +58,9 @@ class Pigman extends Monster implements Ageable {
 		return 0.23;
 	}
 
-	protected function registerGoals() : void{
+	protected function registerBehaviorGoals() : void{
 		$this->goalSelector->addGoal(1, new FloatGoal($this));
-		$this->goalSelector->addGoal(2, new MeleeAttackGoal($this, 1, false));
+		$this->goalSelector->addGoal(2, new MeleeAttackGoal($this, 1));
 		$this->goalSelector->addGoal(3, new WaterAvoidingRandomStrollGoal($this, 1));
 		$this->goalSelector->addGoal(7, new LookAtEntityGoal($this, Player::class, 8));
 		$this->goalSelector->addGoal(8, new RandomLookAroundGoal($this));
@@ -106,38 +75,16 @@ class Pigman extends Monster implements Ageable {
 		$this->setAttackDamage(5);
 	}
 
-	protected function initEntity(CompoundTag $nbt) : void{
-		parent::initEntity($nbt);
-
-		$isBabyByte = $nbt->getByte(self::TAG_IS_BABY, -1);
-		if ($isBabyByte === 1 || ($isBabyByte === -1 && AgeableMob::getRandomStartAge() !== AgeableMob::ADULT_AGE)) {
-			$this->setBaby();
-		}
-	}
-
-	public function saveNBT() : CompoundTag{
-		$nbt = parent::saveNBT();
-
-		$nbt->setByte(self::TAG_IS_BABY, $this->isBaby ? 1 : 0);
-
-		return $nbt;
-	}
-
-	protected function syncNetworkData(EntityMetadataCollection $properties) : void{
-		parent::syncNetworkData($properties);
-		$properties->setGenericFlag(EntityMetadataFlags::BABY, $this->isBaby);
-	}
-
 	public function getXpDropAmount() : int{
 		if ($this->hasBeenDamagedByPlayer()) {
-			return ($this->isBaby ? 12 : 5) + (count($this->armorInventory->getContents()) * mt_rand(1, 3));
+			return ($this->isBaby() ? 12 : 5) + (count($this->getArmorInventory()->getContents()) * mt_rand(1, 3));
 		}
 
 		return 0;
 	}
 
 	public function generateEquipment() : void{
-		$this->inventory->setItemInHand(VanillaItems::GOLDEN_SWORD()); //TODO: random enchantments
+		$this->getInventory()->setItemInHand(VanillaItems::GOLDEN_SWORD()); //TODO: random enchantments
 	}
 
 	public function getDrops() : array {

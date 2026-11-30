@@ -5,10 +5,10 @@ NetherReactor restores the legacy Nether Reactor structure and activation sequen
 ## Requirements
 
 - PHP 8.4 or 8.5.
-- Axolotl-MP with the native custom-content APIs required by Customies.
+- Official Axolotl-MP and AxolotlBucketLabs Customies.
 - MobPlugin is optional. It enables the legacy zombie pigman encounter.
 
-Customies and the compatible Axolotl-MP custom-content API revision must be available from public repositories before this plugin can be installed from a clean public checkout. See [asset and dependency notes](ASSET_PROVENANCE.md).
+Customies integrates with official Axolotl-MP through its item, block, entity, and packet extension APIs. The optional guardian uses resource assets from Microsoft's MIT-licensed Minecraft Samples. See [asset attribution](ASSET_ATTRIBUTION.md).
 
 ## Install
 
@@ -38,4 +38,4 @@ To run the project checks on PHP 8.5, use the matching PHP executable to invoke 
 
 ## License and assets
 
-Plugin source code is licensed under LGPL-3.0-or-later. See [LICENSE](LICENSE) and [asset provenance](ASSET_PROVENANCE.md) for resource-pack licensing details and limitations.
+Plugin source code is licensed under LGPL-3.0-or-later. See [LICENSE](LICENSE) and [asset attribution](ASSET_ATTRIBUTION.md) for resource-pack asset notices.

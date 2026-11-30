@@ -8,6 +8,7 @@
 		"ext-zip": "*"
 	},
 	"require-dev": {
+		"achedon12/golem": "0.7.0",
 		"jasonw4331/libcustompack": "1.0.1",
 		"phpstan/phpstan": "^2.3.7",
 		"phpunit/phpunit": "^11.5"
@@ -48,5 +49,11 @@
 		]
 	},
 	"minimum-stability": "stable",
-	"prefer-stable": true
+	"prefer-stable": true,
+	"extra": {
+		"golem": {
+			"tests": "tests/golem",
+			"plugins": ["build/Customies.phar", ".dependencies/MobPlugin"]
+		}
+	}
 }

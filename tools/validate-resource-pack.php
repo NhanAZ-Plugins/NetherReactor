@@ -2,31 +2,6 @@
 
 declare(strict_types=1);
 
-use function array_is_list;
-use function array_key_exists;
-use function array_keys;
-use function array_values;
-use function file_get_contents;
-use function hash_equals;
-use function is_array;
-use function is_file;
-use function json_decode;
-use function preg_match;
-use function str_ends_with;
-use function str_starts_with;
-use function str_replace;
-use function strtolower;
-use function strlen;
-use function rtrim;
-use function scandir;
-use function sprintf;
-use function str_contains;
-use function trim;
-use function usort;
-
-use const DIRECTORY_SEPARATOR;
-use const JSON_THROW_ON_ERROR;
-
 $root = dirname(__DIR__);
 $packRoot = $root . DIRECTORY_SEPARATOR . "resources" . DIRECTORY_SEPARATOR . "NetherReactor Pack";
 
@@ -102,28 +77,54 @@ $entityDescription = is_array($entityRoot) ? ($entityRoot["description"] ?? null
 if(!is_array($entityDescription) || ($entityDescription["identifier"] ?? null) !== "netherreactor:zombie_pigman"){
 	throw new RuntimeException("Client entity identifier does not match the plugin entity identifier");
 }
-$vanillaEntityTexture = $packRoot . DIRECTORY_SEPARATOR . "textures" . DIRECTORY_SEPARATOR . "entity" . DIRECTORY_SEPARATOR . "zombie_pigman.png";
-if(is_file($vanillaEntityTexture)){
-	throw new RuntimeException("Do not bundle the vanilla-derived zombie pigman texture without redistribution permission");
+$textures = $entityDescription["textures"] ?? null;
+if(!is_array($textures) || ($textures["default"] ?? null) !== "textures/entity/nether_reactor_guardian"){
+	throw new RuntimeException("Client entity must use the licensed Nether Reactor Guardian texture");
+}
+$entityTexture = $packRoot . DIRECTORY_SEPARATOR . "textures" . DIRECTORY_SEPARATOR . "entity" . DIRECTORY_SEPARATOR . "nether_reactor_guardian.png";
+$entityTextureSignature = is_file($entityTexture) ? file_get_contents($entityTexture, false, null, 0, 8) : false;
+if($entityTextureSignature === false || !hash_equals("\x89PNG\r\n\x1a\n", $entityTextureSignature)){
+	throw new RuntimeException("Client entity does not have its PNG texture");
 }
 
 $geometryIds = [];
 foreach(glob($packRoot . DIRECTORY_SEPARATOR . "models" . DIRECTORY_SEPARATOR . "entity" . DIRECTORY_SEPARATOR . "*.json") ?: [] as $geometryFile){
 	$geometry = $readObject($geometryFile);
-	foreach(array_keys($geometry) as $identifier){
-		if(str_starts_with($identifier, "geometry.")){
-			$geometryIds[$identifier] = true;
+	$entries = $geometry["minecraft:geometry"] ?? null;
+	if(is_array($entries)){
+		foreach($entries as $entry){
+			$description = is_array($entry) ? ($entry["description"] ?? null) : null;
+			$identifier = is_array($description) ? ($description["identifier"] ?? null) : null;
+			if(is_string($identifier) && str_starts_with($identifier, "geometry.")){
+				$geometryIds[$identifier] = true;
+			}
+		}
+	}else{
+		foreach(array_keys($geometry) as $identifier){
+			if(str_starts_with($identifier, "geometry.")){
+				$geometryIds[$identifier] = true;
+			}
 		}
 	}
 }
-$entityGeometries = $entityDescription["geometry"] ?? null;
-if(!is_array($entityGeometries)){
+$geometryMap = $entityDescription["geometry"] ?? null;
+if(!is_array($geometryMap)){
 	throw new RuntimeException("Client entity does not define its geometry map");
 }
-foreach($entityGeometries as $identifier){
+foreach($geometryMap as $identifier){
 	if(!is_string($identifier) || !isset($geometryIds[$identifier])){
 		throw new RuntimeException("Client entity references an unknown local geometry");
 	}
+}
+if(($geometryMap["default"] ?? null) !== "geometry.robot"){
+	throw new RuntimeException("Client entity must use the licensed sample geometry");
+}
+
+$animationData = $readObject($packRoot . DIRECTORY_SEPARATOR . "animations" . DIRECTORY_SEPARATOR . "nether_reactor_guardian.animation.json");
+$animations = $animationData["animations"] ?? null;
+$entityAnimations = $entityDescription["animations"] ?? null;
+if(!is_array($animations) || !is_array($entityAnimations) || ($entityAnimations["drive"] ?? null) !== "animation.robot.drive" || !isset($animations["animation.robot.drive"])){
+	throw new RuntimeException("Client entity animation references do not resolve to the local sample animation");
 }
 
 $controllerIds = [];
@@ -145,6 +146,19 @@ foreach($entityControllers as $identifier){
 	if(!is_string($identifier) || !isset($controllerIds[$identifier])){
 		throw new RuntimeException("Client entity references an unknown local render controller");
 	}
+}
+if(($entityControllers[0] ?? null) !== "controller.render.nether_reactor_guardian"){
+	throw new RuntimeException("Client entity must use the local Nether Reactor Guardian render controller");
+}
+
+$licensePath = $packRoot . DIRECTORY_SEPARATOR . "LICENSES" . DIRECTORY_SEPARATOR . "Microsoft-Minecraft-Samples-MIT.txt";
+if(!is_file($licensePath) || !str_contains((string) file_get_contents($licensePath), "MIT License")){
+	throw new RuntimeException("The Microsoft Minecraft Samples license notice is missing");
+}
+$pngFiles = glob($packRoot . DIRECTORY_SEPARATOR . "textures" . DIRECTORY_SEPARATOR . "blocks" . DIRECTORY_SEPARATOR . "*.png") ?: [];
+$pngFiles[] = $entityTexture;
+if(count($pngFiles) !== 4 || is_file($packRoot . DIRECTORY_SEPARATOR . "pack_icon.png") || is_file($packRoot . DIRECTORY_SEPARATOR . "textures" . DIRECTORY_SEPARATOR . "entity" . DIRECTORY_SEPARATOR . "zombie_pigman.png")){
+	throw new RuntimeException("Resource pack contains unexpected artwork without recorded asset provenance");
 }
 
 fwrite(STDOUT, sprintf("Validated %d resource-pack JSON files, manifest UUIDs, block textures, and entity references.\n", count($jsonFiles)));

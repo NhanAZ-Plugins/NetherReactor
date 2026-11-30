@@ -28,8 +28,8 @@ jobs:
       - name: Resolve compatible source revisions
         id: refs
         env:
-          AXOLOTL_REF: ${{ vars.AXOLOTL_PM_ANALYSIS_REF }}
-          CUSTOMIES_REF: ${{ vars.CUSTOMIES_SOURCE_REF }}
+          AXOLOTL_REF: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
+          CUSTOMIES_REF: 2de0ae4f1069a87796451f0d82ad6874e6ce0031
         run: |
           set -euo pipefail
           for value in "$AXOLOTL_REF" "$CUSTOMIES_REF"; do
@@ -58,7 +58,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: IvanCraft623/MobPlugin
-          ref: 181c4e9cafae0e7020a4385139907250e3c01381
+          ref: ca1fa96a41b815edce7b52f36c17e44b13d61409
           path: .dependencies/MobPlugin
           persist-credentials: false
       - name: Check out libCustomPack virion
@@ -67,20 +67,6 @@ jobs:
           repository: jasonw4331/libCustomPack
           ref: 4a5eb7cdc659797239c8a633bb27207148b6e4a4
           path: virions/libCustomPack
-          persist-credentials: false
-      - name: Check out Golem runtime source for scenario analysis
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: achedon12/golem
-          ref: 18c86ea25b1d67fa9ceb6079c46ade2f8f99fc31
-          path: .dependencies/Golem
-          persist-credentials: false
-      - name: Check out GolemAgent source for scenario analysis
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: NhanAZ-Plugins/GolemAgent
-          ref: 1089042e2510cdd3020e688508cc185564649260
-          path: .dependencies/GolemAgent
           persist-credentials: false
       - name: Set up PHP and Axolotl-MP extensions
         uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
@@ -112,9 +98,27 @@ jobs:
           CUSTOMIES_ROOT: ${{ github.workspace }}/.dependencies/Customies
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.dependencies/Axolotl-MP
           MOBPLUGIN_ROOT: ${{ github.workspace }}/.dependencies/MobPlugin
-          GOLEM_RUNTIME_ROOT: ${{ github.workspace }}/.dependencies/Golem
-          GOLEM_AGENT_ROOT: ${{ github.workspace }}/.dependencies/GolemAgent
         run: composer run check
+      - name: Build the pinned official Axolotl-MP server PHAR
+        run: composer --working-dir=.dependencies/Axolotl-MP run make-server
+      - name: Build Customies PHAR with DevTools
+        id: build_customies
+        uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
+        with:
+          project: .dependencies/Customies
+          output: build
+          type: plugin
+          prepare-dependencies: false
+          phpstan: off
+      - name: Stage Customies PHAR for the gameplay scenario
+        env:
+          CUSTOMIES_PHAR: ${{ steps.build_customies.outputs.phar }}
+        run: |
+          set -euo pipefail
+          test -f "$CUSTOMIES_PHAR"
+          mkdir -p build
+          cp "$CUSTOMIES_PHAR" build/Customies.phar
+        shell: bash
       - name: Build plugin with DevTools
         id: build
         uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
@@ -130,3 +134,5 @@ jobs:
           AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.dependencies/Axolotl-MP
           NETHERREACTOR_PHAR: ${{ steps.build.outputs.phar }}
         run: composer run test:phar
+      - name: Run Golem gameplay and packet scenario on official Axolotl-MP
+        run: php vendor/bin/golem --path=. --tests=tests/golem --phar=.dependencies/Axolotl-MP/PocketMine-MP.phar --timeout=600
