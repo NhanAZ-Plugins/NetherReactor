@@ -1,5 +1,12 @@
 parameters:
-    level: 9
-    checkMissingIterableValueType: false
-    paths:
-        - src
+	level: max
+	phpVersion: 80400
+	paths:
+		- src
+		- tests
+		- tools
+	tmpDir: .phpstan-cache
+	bootstrapFiles:
+		- tools/bootstrap.php
+	reportUnmatchedIgnoredErrors: true
+	checkMissingCallableSignature: true

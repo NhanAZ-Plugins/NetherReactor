@@ -1,0 +1,112 @@
+name: Quality and build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: PHP 8.4
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out NetherReactor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve compatible source revisions
+        id: refs
+        env:
+          AXOLOTL_REF: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
+          CUSTOMIES_REF: 24520c59bad23156485c09896224998a41f1fdfe
+        run: |
+          set -euo pipefail
+          for value in "$AXOLOTL_REF" "$CUSTOMIES_REF"; do
+            if [[ ! "$value" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Set AXOLOTL_PM_ANALYSIS_REF and CUSTOMIES_SOURCE_REF to public compatible commit SHAs."
+              exit 1
+            fi
+          done
+          printf 'axolotl=%s\ncustomies=%s\n' "$AXOLOTL_REF" "$CUSTOMIES_REF" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - name: Check out Axolotl-MP
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: axolotl-pm/PocketMine-MP
+          ref: ${{ steps.refs.outputs.axolotl }}
+          path: .dependencies/Axolotl-MP
+          persist-credentials: false
+      - name: Check out Customies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AxolotlBucketLabs/Customies
+          ref: ${{ steps.refs.outputs.customies }}
+          path: .dependencies/Customies
+          persist-credentials: false
+      - name: Check out optional MobPlugin API source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: IvanCraft623/MobPlugin
+          ref: ca1fa96a41b815edce7b52f36c17e44b13d61409
+          path: .dependencies/MobPlugin
+          persist-credentials: false
+      - name: Check out libCustomPack virion
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: jasonw4331/libCustomPack
+          ref: 4a5eb7cdc659797239c8a633bb27207148b6e4a4
+          path: virions/libCustomPack
+          persist-credentials: false
+      - name: Set up PHP and Axolotl-MP extensions
+        uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0
+        with:
+          php-version: 8.4
+          pm-version-major: "5"
+          install-path: ./.php-bin
+      - name: Verify PHP version
+        env:
+          EXPECTED_PHP: 8.4
+        run: php -r 'if(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION !== getenv("EXPECTED_PHP")){fwrite(STDERR, "Unexpected PHP version " . PHP_VERSION . PHP_EOL); exit(1);}'
+        shell: bash
+      - name: Cache Composer downloads
+        uses: actions/cache@2c8a9bd7457de244a408f35966fab2fb45fda9c8 # v6.0.0
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock', '.dependencies/Axolotl-MP/composer.lock', '.dependencies/Customies/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php8.4-
+      - name: Install dependencies
+        run: |
+          composer validate --strict
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer install --working-dir=.dependencies/Customies --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins
+          composer install --working-dir=.dependencies/Axolotl-MP --no-dev --prefer-dist --no-interaction --no-progress --no-scripts --no-plugins --ignore-platform-req=ext-webrtc
+          composer check-platform-reqs
+        shell: bash
+      - name: Run quality checks
+        env:
+          CUSTOMIES_ROOT: ${{ github.workspace }}/.dependencies/Customies
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.dependencies/Axolotl-MP
+          MOBPLUGIN_ROOT: ${{ github.workspace }}/.dependencies/MobPlugin
+        run: composer run check
+      - name: Build plugin with DevTools
+        id: build
+        uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
+        with:
+          project: .
+          output: build
+          type: plugin
+          prepare-dependencies: false
+          phpstan: off
+      - name: Load the built PHAR through Axolotl-MP
+        env:
+          CUSTOMIES_ROOT: ${{ github.workspace }}/.dependencies/Customies
+          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.dependencies/Axolotl-MP
+          NETHERREACTOR_PHAR: ${{ steps.build.outputs.phar }}
+        run: composer run test:phar

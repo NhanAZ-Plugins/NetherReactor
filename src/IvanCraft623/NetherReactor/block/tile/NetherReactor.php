@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\block\tile;
 
-use IvanCraft623\NetherReactor\block\ExtraVanillaBlocks;
 use IvanCraft623\NetherReactor\block\NetherReactorType;
+use IvanCraft623\NetherReactor\NetherReactor as Plugin;
 use IvanCraft623\NetherReactor\structure\NetherReactorStructure;
 
 use pocketmine\block\tile\Tile;
@@ -106,7 +106,7 @@ class NetherReactor extends Tile{
 	protected function writeSaveData(CompoundTag $nbt) : void{
 		$nbt->setByte(self::TAG_INITIALIZED, $this->initialized ? 1 : 0);
 		$nbt->setByte(self::TAG_FINISHED, $this->finished ? 1 : 0);
-		$nbt->getShort(self::TAG_PROGRESS, Binary::signShort($this->progress));
+		$nbt->setShort(self::TAG_PROGRESS, Binary::signShort($this->progress));
 	}
 
 	public function initialize() : void{
@@ -119,7 +119,7 @@ class NetherReactor extends Tile{
 	public function finish() : void{
 		$this->finished = true;
 
-		$this->position->getWorld()->setBlock($this->position, ExtraVanillaBlocks::NETHER_REACTOR_CORE()->setType(NetherReactorType::USED()));
+		$this->position->getWorld()->setBlock($this->position, Plugin::getInstance()->getNetherReactorBlock(NetherReactorType::USED()));
 		NetherReactorStructure::getInstance()->corruptSpire($this->position);
 	}
 

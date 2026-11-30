@@ -38,8 +38,8 @@ use function abs;
 use function cos;
 use function deg2rad;
 use function floor;
-use function lcg_value;
 use function min;
+use function mt_getrandmax;
 use function mt_rand;
 use function sin;
 
@@ -74,7 +74,7 @@ final class NetherReactorRound{
 
 	public static function getRandomPosition(Vector3 $center, ?int $radius = null) : Vector3{
 		$radius = $radius ?? self::getRandomRadius();
-		$randomDegree = deg2rad(lcg_value() * 360);
+		$randomDegree = deg2rad(self::getRandomDegree());
 		return new Vector3(
 			$center->x + floor($radius * cos($randomDegree)) + 0.5,
 			$center->y,
@@ -87,6 +87,10 @@ final class NetherReactorRound{
 			3, //Pattern radius, maybe we shouldn't be hardcoding it
 			abs((int) NetherReactorStructure::getInstance()->getMaxRoomPosition()->x) //Room radius
 		);
+	}
+
+	private static function getRandomDegree() : float{
+		return mt_rand() / mt_getrandmax() * 360;
 	}
 
 	public function __construct(
@@ -161,7 +165,7 @@ final class NetherReactorRound{
 
 		$center = $position->withComponents(null, $roomBB->minY, null);
 		for ($i = 0; $i < $pigmenToSpawn; $i++) {
-			$entity = new Pigman(Location::fromObject(self::getRandomPosition($center), $world, lcg_value() * 360, 0));
+			$entity = new Pigman(Location::fromObject(self::getRandomPosition($center), $world, self::getRandomDegree(), 0));
 			$entity->spawnToAll();
 
 			break;

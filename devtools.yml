@@ -1,0 +1,4 @@
+import-poggit-libraries: false
+virions:
+  - name: libCustomPack
+    version: 1.0.1

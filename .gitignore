@@ -1,5 +1,10 @@
 # Composer
 vendor/*
+/build/
+/virions/
+/virions-prepared/
+/.phpstan-cache/
+/.phpunit.cache/
 
 # php-cs-fixer
 /.php_cs.cache

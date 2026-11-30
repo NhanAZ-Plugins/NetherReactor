@@ -4,6 +4,7 @@ author: IvanCraft623
 main: IvanCraft623\NetherReactor\NetherReactor
 version: 0.0.1
 api: 5.0.0
+load: STARTUP
 description: "Implements legacy nether reactor!"
 depend:
   - Customies
