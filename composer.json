@@ -8,7 +8,6 @@
 		"ext-zip": "*"
 	},
 	"require-dev": {
-		"achedon12/golem": "0.7.0",
 		"jasonw4331/libcustompack": "1.0.1",
 		"phpstan/phpstan": "^2.3.7",
 		"phpunit/phpunit": "^11.5"
@@ -39,7 +38,6 @@
 		"test:integration": "@php tools/run-integration.php",
 		"test:resource-pack": "@php tools/validate-resource-pack.php",
 		"test:phar": "@php tests/integration/validate-phar.php",
-		"test:golem": "@php tools/run-golem.php",
 		"check": [
 			"@check:composer",
 			"@lint",
@@ -50,11 +48,5 @@
 		]
 	},
 	"minimum-stability": "stable",
-	"prefer-stable": true,
-	"extra": {
-		"golem": {
-			"tests": "tests/golem",
-			"plugins": ["build/Customies.phar", ".dependencies/MobPlugin"]
-		}
-	}
+	"prefer-stable": true
 }

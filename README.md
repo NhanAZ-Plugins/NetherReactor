@@ -4,7 +4,7 @@ NetherReactor restores the legacy Nether Reactor structure and activation sequen
 
 ## Requirements
 
-- PHP 8.4 or 8.5.
+- PHP 8.4.
 - Official Axolotl-MP and AxolotlBucketLabs Customies.
 - MobPlugin is optional. It enables the legacy zombie pigman encounter.
 
@@ -30,11 +30,9 @@ composer run check
 
 Set `CUSTOMIES_ROOT` and `AXOLOTL_POCKETMINE_ROOT` when the sibling checkouts use different paths. The complete consumer integration checks those two repositories' APIs and registry behavior.
 
-Set `GOLEM_RUNTIME_ROOT` and `GOLEM_AGENT_ROOT` to the pinned test sources when running PHPStan. See [headless testing](docs/testing.md) for the server simulation and protocol checks.
+See the [testing guide](docs/testing.md) for the PHPUnit and integration checks.
 
 Build with DevTools 4.1.3 or a compatible pinned release. The build uses the `libCustomPack` 1.0.1 virion declared in `devtools.yml`. DevTools obtains the source from [jasonw4331/libCustomPack](https://github.com/jasonw4331/libCustomPack). `composer run test:phar` checks the resulting artifact after the build.
-
-To run the project checks on PHP 8.5, use the matching PHP executable to invoke Composer. Composer's lock file resolves development dependencies for PHP 8.4 and 8.5.
 
 ## License and assets
 
