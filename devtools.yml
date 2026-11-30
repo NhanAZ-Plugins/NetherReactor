@@ -1,4 +1,5 @@
 import-poggit-libraries: false
 virions:
-  - name: libCustomPack
-    version: 1.0.1
+  - name: ResourcePackManager
+    version: ^2.0.0
+import-poggit-libraries: false

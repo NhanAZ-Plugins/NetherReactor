@@ -37,7 +37,7 @@ $requiredEntries = [
 	"src/IvanCraft623/NetherReactor/block/NetherReactorContent.php",
 	"resources/NetherReactor Pack/manifest.json",
 	"resources/NetherReactor Pack/textures/blocks/nether_reactor.png",
-	"META-INF/virions/libCustomPack/LICENSE"
+	"META-INF/virions/ResourcePackManager/LICENSE"
 ];
 foreach($requiredEntries as $entry){
 	if(!$phar->offsetExists($entry)){
@@ -50,13 +50,13 @@ foreach(new RecursiveIteratorIterator($phar) as $entry){
 		continue;
 	}
 	$entryPath = $entry->getPathname();
-	if(str_ends_with($entryPath, "libCustomPack.php") && str_contains($entryPath, "_DevTools/libCustomPack_")){
+	if(str_ends_with($entryPath, "ResourcePackManager.php") && str_contains($entryPath, "_DevTools/ResourcePackManager_")){
 		$hasShadedVirion = true;
 		break;
 	}
 }
 if(!$hasShadedVirion){
-	throw new RuntimeException("The plugin PHAR does not contain the shaded libCustomPack virion");
+	throw new RuntimeException("The plugin PHAR does not contain the shaded ResourcePackManager virion");
 }
 if($phar->offsetExists("resources/NetherReactor Pack/textures/entity/zombie_pigman.png")){
 	throw new RuntimeException("The plugin PHAR must not redistribute the unlicensed vanilla-derived zombie pigman texture");

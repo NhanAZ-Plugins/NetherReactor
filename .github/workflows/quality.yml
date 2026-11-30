@@ -21,6 +21,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check out ResourcePackManager v2.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: AxolotlBucketLabs/ResourcePackManager
+          ref: 926b6a9ef1993e6445abb09d6db14f11867ae027
+          path: virions/ResourcePackManager
+          persist-credentials: false
       - name: Resolve compatible source revisions
         id: refs
         env:
@@ -56,13 +63,6 @@ jobs:
           repository: IvanCraft623/MobPlugin
           ref: ca1fa96a41b815edce7b52f36c17e44b13d61409
           path: .dependencies/MobPlugin
-          persist-credentials: false
-      - name: Check out libCustomPack virion
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: jasonw4331/libCustomPack
-          ref: 4a5eb7cdc659797239c8a633bb27207148b6e4a4
-          path: virions/libCustomPack
           persist-credentials: false
       - name: Set up PHP and Axolotl-MP extensions
         uses: axolotl-pm/setup-php-action@b8c3f9add4f2ad4a5e2624a1112aba899ee8db0e # 1.0.0

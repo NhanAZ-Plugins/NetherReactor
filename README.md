@@ -15,7 +15,7 @@ Customies integrates with official Axolotl-MP through its item, block, entity, a
 1. Build `NetherReactor.phar` with AxolotlBucketLabs DevTools.
 2. Install the PHAR and Customies in the server's `plugins/` directory.
 3. Install MobPlugin if you want the optional pigman encounter.
-4. Start Axolotl-MP. The plugin registers its block at startup and installs its resource pack.
+4. Start Axolotl-MP. The plugin registers its block at startup and uses ResourcePackManager to compile and register its resource pack.
 
 Players craft the core with three rows of iron ingots and diamonds in the center column. Place the core in the configured structure and activate it with a redstone block. The `netherreactor.core.activation` permission controls activation.
 
@@ -28,11 +28,11 @@ composer install
 composer run check
 ```
 
-Set `CUSTOMIES_ROOT` and `AXOLOTL_POCKETMINE_ROOT` when the sibling checkouts use different paths. The complete consumer integration checks those two repositories' APIs and registry behavior.
+Set `CUSTOMIES_ROOT` and `AXOLOTL_POCKETMINE_ROOT` when the sibling checkouts use different paths. PHPStan also needs `MOBPLUGIN_ROOT` set to the MobPlugin source revision pinned in the quality workflow. MobPlugin remains optional at runtime. The complete consumer integration checks the server and Customies APIs and registry behavior.
 
 See the [testing guide](docs/testing.md) for the PHPUnit and integration checks.
 
-Build with DevTools 4.1.3 or a compatible pinned release. The build uses the `libCustomPack` 1.0.1 virion declared in `devtools.yml`. DevTools obtains the source from [jasonw4331/libCustomPack](https://github.com/jasonw4331/libCustomPack). `composer run test:phar` checks the resulting artifact after the build.
+Build with the pinned AxolotlBucketLabs DevTools release. `devtools.yml` declares ResourcePackManager 2.0.0, which compiles the pack from the plugin's `resources/` files. `composer run test:phar` checks the resulting artifact after the build.
 
 ## License and assets
 

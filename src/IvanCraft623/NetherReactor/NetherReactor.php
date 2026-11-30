@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace IvanCraft623\NetherReactor;
 
 use AxolotlBucketLabs\Customies\Customies as CustomiesPlugin;
+use AxolotlBucketLabs\ResourcePackManager\ResourcePackManager;
 use IvanCraft623\NetherReactor\block\NetherReactor as ReactorBlock;
 use IvanCraft623\NetherReactor\block\NetherReactorContent;
 use IvanCraft623\NetherReactor\block\NetherReactorType;
@@ -31,24 +32,16 @@ use IvanCraft623\MobPlugin\MobPlugin;
 use IvanCraft623\NetherReactor\entity\ExtraEntityRegisterHelper;
 use IvanCraft623\NetherReactor\structure\NetherReactorStructure;
 
-use libCustomPack\libCustomPack;
-
 use pocketmine\plugin\PluginBase;
 use pocketmine\plugin\PluginException;
-use pocketmine\resourcepacks\ResourcePack;
 use pocketmine\utils\SingletonTrait;
 
-use Symfony\Component\Filesystem\Path;
-
 use function class_exists;
-use function unlink;
 
 class NetherReactor extends PluginBase {
 	use SingletonTrait;
 
 	private CustomiesPlugin $customies;
-
-	private static ResourcePack $pack;
 
 	private static bool $mobPluginDetected = false;
 
@@ -59,8 +52,8 @@ class NetherReactor extends PluginBase {
 	public function onLoad() : void {
 		self::setInstance($this);
 
-		//Build and register resource pack
-		libCustomPack::registerResourcePack(self::$pack = libCustomPack::generatePackFromResources($this));
+		$resourcePackManager = $this->getServer()->getResourcePackManager();
+		ResourcePackManager::compileAndRegister($this, "NetherReactor Pack", null, $resourcePackManager->resourcePacksRequired());
 		$this->getLogger()->debug('Resource pack installed');
 
 		self::$mobPluginDetected = class_exists(MobPlugin::class);
@@ -92,10 +85,7 @@ class NetherReactor extends PluginBase {
 	}
 
 	public function onDisable() : void{
-		libCustomPack::unregisterResourcePack(self::$pack);
+		ResourcePackManager::unregister($this);
 		$this->getLogger()->debug('Resource pack uninstalled');
-
-		unlink(Path::join($this->getDataFolder(), self::$pack->getPackName() . '.mcpack'));
-		$this->getLogger()->debug('Resource pack file deleted');
 	}
 }

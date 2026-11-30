@@ -5,6 +5,8 @@ parameters:
 		- src
 		- tests
 		- tools
+	scanDirectories:
+		- %env.MOBPLUGIN_ROOT%/src
 	tmpDir: .phpstan-cache
 	bootstrapFiles:
 		- tools/bootstrap.php
