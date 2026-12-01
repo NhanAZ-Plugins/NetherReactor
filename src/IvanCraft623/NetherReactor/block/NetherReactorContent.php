@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace IvanCraft623\NetherReactor\block;
 
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\BlockDefinition;
+use AxolotlBucketLabs\Customies\BlockPalette;
 use AxolotlBucketLabs\Customies\registry\BlockRegistry;
 use IvanCraft623\NetherReactor\block\tile\NetherReactor as ReactorTile;
 use pocketmine\block\Block;
@@ -29,20 +31,20 @@ final class NetherReactorContent{
 			self::blockState(NetherReactorType::USED())
 		];
 
-		$blocks->register(
-			NetherReactor::IDENTIFIER,
-			static fn(int $typeId) : Block => new NetherReactor(new BlockIdentifier($typeId, ReactorTile::class), NetherReactorType::INACTIVE()),
-			static function(Block $block) : BlockStateData{
+		$blocks->register(new BlockDefinition(
+			identifier: NetherReactor::IDENTIFIER,
+			factory: static fn(int $typeId) : NetherReactor => new NetherReactor(new BlockIdentifier($typeId, ReactorTile::class), NetherReactorType::INACTIVE()),
+			palette: BlockPalette::fromNbt(self::paletteData()),
+			serializeState: static function(Block $block) : BlockStateData{
 				if(!$block instanceof NetherReactor){
 					throw new \LogicException("The nether reactor serializer received the wrong block class");
 				}
 				return $block->toBlockStateData();
 			},
-			static fn(int $typeId, BlockStateReader $state) : Block => NetherReactor::fromBlockStateData($typeId, $state),
-			self::paletteData(),
-			$states,
-			new CreativeInventoryInfo(CreativeCategory::ITEMS)
-		);
+			deserializeState: static fn(int $typeId, BlockStateReader $state) : NetherReactor => NetherReactor::fromBlockStateData($typeId, $state),
+			clientStateOrder: $states,
+			creativeInfo: new CreativeInventoryInfo(CreativeCategory::ITEMS)
+		));
 
 		\pocketmine\block\tile\TileFactory::getInstance()->register(ReactorTile::class, ["NetherReactor", "minecraft:netherreactor"]);
 		self::registerParserAliases($blocks);

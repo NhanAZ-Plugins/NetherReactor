@@ -32,7 +32,7 @@ jobs:
         id: refs
         env:
           AXOLOTL_REF: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
-          CUSTOMIES_REF: 24520c59bad23156485c09896224998a41f1fdfe
+          CUSTOMIES_REF: 07a16958bbcd35d118321153fcecbc3ceed839b3
         run: |
           set -euo pipefail
           for value in "$AXOLOTL_REF" "$CUSTOMIES_REF"; do
