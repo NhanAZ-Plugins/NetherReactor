@@ -42,7 +42,7 @@ final class NetherReactorContent{
 			},
 			deserializeState: static fn(int $typeId, BlockStateReader $state) : NetherReactor => NetherReactor::fromBlockStateData($typeId, $state),
 			clientStateOrder: $states,
-			creativeInfo: new CreativeInventoryInfo(CreativeCategory::ITEMS)
+			creativeInfo: new CreativeInventoryInfo(category: CreativeCategory::CONSTRUCTION)
 		));
 
 		\pocketmine\block\tile\TileFactory::getInstance()->register(ReactorTile::class, ["NetherReactor", "minecraft:netherreactor"]);

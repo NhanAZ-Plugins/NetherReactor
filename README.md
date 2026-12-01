@@ -19,6 +19,8 @@ Customies integrates with official Axolotl-MP through its item, block, entity, a
 
 Players craft the core with three rows of iron ingots and diamonds in the center column. Place the core in the configured structure and activate it with a redstone block. The `netherreactor.core.activation` permission controls activation.
 
+The reactor block is listed in the Construction creative category.
+
 ## Development
 
 Install Composer development dependencies, then run:
