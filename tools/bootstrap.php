@@ -23,7 +23,6 @@ if(!is_file($serverBootstrap) || !is_file($customiesAutoload) || !is_file($serve
 putenv("AXOLOTL_POCKETMINE_ROOT=$serverRoot");
 require_once $serverBootstrap;
 require_once $customiesAutoload;
-require_once $customiesRoot . DIRECTORY_SEPARATOR . "tests" . DIRECTORY_SEPARATOR . "integration" . DIRECTORY_SEPARATOR . "ConsumerIntegrationFixture.php";
 $resourcePackManagerSource = $root . DIRECTORY_SEPARATOR . "virions" . DIRECTORY_SEPARATOR . "ResourcePackManager" . DIRECTORY_SEPARATOR . "src" . DIRECTORY_SEPARATOR . "AxolotlBucketLabs" . DIRECTORY_SEPARATOR . "ResourcePackManager" . DIRECTORY_SEPARATOR . "ResourcePackManager.php";
 if(!is_file($resourcePackManagerSource)){
 	throw new RuntimeException("Check out ResourcePackManager under virions/ResourcePackManager");

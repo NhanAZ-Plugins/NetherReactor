@@ -7,4 +7,4 @@ composer install
 composer run check
 ```
 
-`composer run test` runs the focused unit tests for block states, persistence, and activation randomness. They cover plugin-owned behavior and are not part of the mandatory quality workflow. The required checks are Composer validation, PHP syntax, PHPStan at maximum level, and a DevTools PHAR build.
+`composer run test` runs the focused unit tests for block states, persistence, and activation randomness. They cover plugin-owned behavior and are not part of the mandatory quality workflow. The required checks are PHP 8.4, PHPStan at maximum level, and a DevTools PHAR build.

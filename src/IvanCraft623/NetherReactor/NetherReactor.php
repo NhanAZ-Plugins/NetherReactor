@@ -53,7 +53,7 @@ class NetherReactor extends PluginBase {
 		self::setInstance($this);
 
 		$resourcePackManager = $this->getServer()->getResourcePackManager();
-		ResourcePackManager::compileAndRegister($this, "NetherReactor Pack", null, $resourcePackManager->resourcePacksRequired());
+		ResourcePackManager::compileAndRegister($this, forceRequired: $resourcePackManager->resourcePacksRequired());
 		$this->getLogger()->debug('Resource pack installed');
 
 		self::$mobPluginDetected = class_exists(MobPlugin::class);
