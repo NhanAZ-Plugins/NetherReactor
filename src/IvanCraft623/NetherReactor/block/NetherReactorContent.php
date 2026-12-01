@@ -7,13 +7,12 @@ namespace IvanCraft623\NetherReactor\block;
 use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
 use AxolotlBucketLabs\Customies\BlockDefinition;
 use AxolotlBucketLabs\Customies\BlockPalette;
+use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
 use AxolotlBucketLabs\Customies\registry\BlockRegistry;
 use IvanCraft623\NetherReactor\block\tile\NetherReactor as ReactorTile;
 use pocketmine\block\Block;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\crafting\CraftingManager;
-use pocketmine\crafting\ExactRecipeIngredient;
-use pocketmine\crafting\ShapedRecipe;
 use pocketmine\data\bedrock\block\BlockStateData;
 use pocketmine\data\bedrock\block\convert\BlockStateReader;
 use pocketmine\inventory\CreativeCategory;
@@ -106,13 +105,10 @@ final class NetherReactorContent{
 	}
 
 	private static function registerRecipe(BlockRegistry $blocks, CraftingManager $craftingManager) : void{
-		$craftingManager->registerShapedRecipe(new ShapedRecipe(
-			["ABA", "ABA", "ABA"],
-			[
-				"A" => new ExactRecipeIngredient(VanillaItems::IRON_INGOT()),
-				"B" => new ExactRecipeIngredient(VanillaItems::DIAMOND())
-			],
-			[$blocks->get(NetherReactor::IDENTIFIER)->asItem()]
-		));
+		$craftingManager->registerShapedRecipe(ShapedRecipeFactory::fromGrid([
+			[VanillaItems::IRON_INGOT(), VanillaItems::DIAMOND(), VanillaItems::IRON_INGOT()],
+			[VanillaItems::IRON_INGOT(), VanillaItems::DIAMOND(), VanillaItems::IRON_INGOT()],
+			[VanillaItems::IRON_INGOT(), VanillaItems::DIAMOND(), VanillaItems::IRON_INGOT()]
+		], [$blocks->get(NetherReactor::IDENTIFIER)->asItem()]));
 	}
 }
