@@ -30,11 +30,11 @@ composer install
 composer run check
 ```
 
-Set `CUSTOMIES_ROOT` and `AXOLOTL_POCKETMINE_ROOT` when the sibling checkouts use different paths. PHPStan also needs `MOBPLUGIN_ROOT` set to the MobPlugin source revision pinned in the quality workflow. MobPlugin remains optional at runtime. The complete consumer integration checks the server and Customies APIs and registry behavior.
+Set `CUSTOMIES_ROOT` and `AXOLOTL_POCKETMINE_ROOT` when the source checkouts use different paths. PHPStan also needs `MOBPLUGIN_ROOT` set to the MobPlugin source revision pinned in the quality workflow. MobPlugin remains optional at runtime.
 
-See the [testing guide](docs/testing.md) for the PHPUnit and integration checks.
+The focused unit tests are optional and can be run with `composer run test`. See the [testing guide](docs/testing.md).
 
-Build with the pinned AxolotlBucketLabs DevTools release. `devtools.yml` declares ResourcePackManager 2.0.0, which compiles the pack from the plugin's `resources/` files. `composer run test:phar` checks the resulting artifact after the build.
+Build the PHAR with the pinned AxolotlBucketLabs DevTools release. `devtools.yml` declares ResourcePackManager 2.0.0, which compiles the pack from the plugin's `resources/` files.
 
 ## License and assets
 

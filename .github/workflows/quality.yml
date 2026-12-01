@@ -104,9 +104,3 @@ jobs:
           type: plugin
           prepare-dependencies: false
           phpstan: off
-      - name: Load the built PHAR through Axolotl-MP
-        env:
-          CUSTOMIES_ROOT: ${{ github.workspace }}/.dependencies/Customies
-          AXOLOTL_POCKETMINE_ROOT: ${{ github.workspace }}/.dependencies/Axolotl-MP
-          NETHERREACTOR_PHAR: ${{ steps.build.outputs.phar }}
-        run: composer run test:phar

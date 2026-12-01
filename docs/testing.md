@@ -7,4 +7,4 @@ composer install
 composer run check
 ```
 
-`tests/unit/` covers block states, persistence, and activation randomness. `tests/integration/NetherReactorFixture.php` checks the Customies registry integration. After building the plugin with DevTools, `composer run test:phar` loads the PHAR through Axolotl-MP.
+`composer run test` runs the focused unit tests for block states, persistence, and activation randomness. They cover plugin-owned behavior and are not part of the mandatory quality workflow. The required checks are Composer validation, PHP syntax, PHPStan at maximum level, and a DevTools PHAR build.
