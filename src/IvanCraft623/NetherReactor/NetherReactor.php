@@ -33,6 +33,7 @@ use IvanCraft623\NetherReactor\entity\ExtraEntityRegisterHelper;
 use IvanCraft623\NetherReactor\structure\NetherReactorStructure;
 
 use pocketmine\plugin\PluginBase;
+use pocketmine\plugin\DisablePluginException;
 use pocketmine\plugin\PluginException;
 use pocketmine\utils\SingletonTrait;
 
@@ -49,20 +50,19 @@ class NetherReactor extends PluginBase {
 		return self::$mobPluginDetected;
 	}
 
-	public function onLoad() : void {
-		self::setInstance($this);
-
+	public function onEnable() : void {
 		$resourcePackManager = $this->getServer()->getResourcePackManager();
-		ResourcePackManager::compileAndRegister($this, forceRequired: $resourcePackManager->resourcePacksRequired());
+		if(!ResourcePackManager::compileAndRegister($this, forceRequired: $resourcePackManager->resourcePacksRequired())){
+			throw new DisablePluginException();
+		}
+		self::setInstance($this);
 		$this->getLogger()->debug('Resource pack installed');
 
 		self::$mobPluginDetected = class_exists(MobPlugin::class);
 		if (!self::$mobPluginDetected) {
 			$this->getLogger()->error('Missing dependency: IvanCraft623/MobPlugin, some features will not be available');
 		}
-	}
 
-	public function onEnable() : void {
 		$customies = $this->getServer()->getPluginManager()->getPlugin("Customies");
 		if(!$customies instanceof CustomiesPlugin){
 			throw new PluginException("Customies is required to register the nether reactor content");

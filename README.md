@@ -34,7 +34,7 @@ Set `CUSTOMIES_ROOT` and `AXOLOTL_POCKETMINE_ROOT` when the source checkouts use
 
 The focused unit tests are optional and can be run with `composer run test`. See the [testing guide](docs/testing.md).
 
-Build the PHAR with the pinned AxolotlBucketLabs DevTools release. `devtools.yml` declares ResourcePackManager 2.0.0, which compiles the pack from `resources/NetherReactor/`.
+Build the PHAR with the pinned AxolotlBucketLabs DevTools release. `devtools.yml` declares ResourcePackManager 2.1.0, which compiles the pack from `resources/NetherReactor/`.
 
 ## License and assets
 
