@@ -25,14 +25,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AxolotlBucketLabs/ResourcePackManager
-          ref: b8e065754b92e6a98c2db7ce9a3d3182e6fce7c0
+          ref: f26958a56e81b08f317187e85f175f278f1fdbd2
           path: virions/ResourcePackManager
           persist-credentials: false
       - name: Resolve compatible source revisions
         id: refs
         env:
-          AXOLOTL_REF: 6726c0e7ce7d7162fd19a7a5c18b461690fb56dd
-          CUSTOMIES_REF: 113ad206e7b062a60bde17aa6b7bc7aadfeaa583
+          AXOLOTL_REF: 938ab537cad430ebfcaff0371297e39bc784b81c
+          CUSTOMIES_REF: ea3253e3bc47d662b92d0ce580636778a3a318c9
         run: |
           set -euo pipefail
           for value in "$AXOLOTL_REF" "$CUSTOMIES_REF"; do
@@ -97,7 +97,7 @@ jobs:
         run: composer run check
       - name: Build plugin with DevTools
         id: build
-        uses: AxolotlBucketLabs/DevTools@ced366aefd00f3023100319bb69bc1d650a91ccc # v4.1.3
+        uses: AxolotlBucketLabs/DevTools@c99812e44ca64d2fe4587c898cc4a48198448a33 # v4.1.3
         with:
           project: .
           output: build

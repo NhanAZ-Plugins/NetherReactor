@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\block;
 
-use AxolotlBucketLabs\Customies\CreativeInventoryInfo;
-use AxolotlBucketLabs\Customies\BlockDefinition;
-use AxolotlBucketLabs\Customies\BlockPalette;
-use AxolotlBucketLabs\Customies\crafting\ShapedRecipeFactory;
-use AxolotlBucketLabs\Customies\registry\BlockRegistry;
+use AxolotlBucketLabs\Customies\Block\BlockDefinition;
+use AxolotlBucketLabs\Customies\Block\BlockPalette;
+use AxolotlBucketLabs\Customies\Crafting\ShapedRecipeFactory;
+use AxolotlBucketLabs\Customies\Item\CreativeInventoryInfo;
+use AxolotlBucketLabs\Customies\Registry\BlockRegistry;
 use IvanCraft623\NetherReactor\block\tile\NetherReactor as ReactorTile;
 use pocketmine\block\Block;
 use pocketmine\block\BlockIdentifier;

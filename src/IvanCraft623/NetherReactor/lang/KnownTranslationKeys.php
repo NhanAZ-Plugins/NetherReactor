@@ -8,7 +8,7 @@
  *  | |\  |  __/ |_| | | |  __/ |  | | \ \  __/ (_| | (__| || (_) | |
  *  |_| \_|\___|\__|_| |_|\___|_|  |_|  \_\___|\__,_|\___|\__\___/|_|
  *
- * A PocketMine-MP plugin that implements the nether reactor.
+ * An Axolotl-PM plugin that implements the nether reactor.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace IvanCraft623\NetherReactor\lang;
 
 /**
- * This class contains constants for all the translations not implemented in PocketMine-MP used by this plugin
+ * This class contains constants for all the translations not implemented in Axolotl-PM used by this plugin
  * This class is generated manually, modify it by hand.
  *
  * @internal

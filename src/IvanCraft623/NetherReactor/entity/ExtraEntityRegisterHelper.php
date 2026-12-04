@@ -8,7 +8,7 @@
  *  | |\  |  __/ |_| | | |  __/ |  | | \ \  __/ (_| | (__| || (_) | |
  *  |_| \_|\___|\__|_| |_|\___|_|  |_|  \_\___|\__,_|\___|\__\___/|_|
  *
- * A PocketMine-MP plugin that implements the nether reactor.
+ * An Axolotl-PM plugin that implements the nether reactor.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace IvanCraft623\NetherReactor\entity;
 
-use AxolotlBucketLabs\Customies\EntityDefinition;
-use AxolotlBucketLabs\Customies\registry\EntityRegistry;
+use AxolotlBucketLabs\Customies\Entity\EntityDefinition;
+use AxolotlBucketLabs\Customies\Registry\EntityRegistry;
 use pocketmine\entity\EntityDataHelper;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
